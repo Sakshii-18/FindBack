@@ -1,0 +1,153 @@
+import { useState } from "react";
+import "./Profile.css";
+
+export default function Profile() {
+  const [name, setName] = useState("Shreya Patil");
+  const [phone, setPhone] = useState("+919896951573");
+  const [email] = useState("shreya.patil@gmail.com");
+  const [infoMessage, setInfoMessage] = useState("");
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+
+  const handleInfoSave = (e) => {
+    e.preventDefault();
+    setInfoMessage("Profile updated!");
+  };
+
+  const handlePasswordSave = (e) => {
+    e.preventDefault();
+    if (newPassword !== confirmPassword) {
+      setPasswordMessage("New passwords do not match.");
+      return;
+    }
+    setPasswordMessage("Password updated!");
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  };
+
+  return (
+    <div className="profile-page">
+      <nav className="navbar">
+        <span className="logo">FindBack</span>
+
+        <div className="nav-links">
+          <a href="/dashboard">Dashboard</a>
+          <a href="/lost-reports">Lost Reports</a>
+          <a href="/found-reports">Found Reports</a>
+          <a href="/notifications">Notifications</a>
+        </div>
+
+        <div className="nav-actions">
+          <button className="btn-profile">Profile</button>
+          <button className="btn-logout">Logout</button>
+        </div>
+      </nav>
+
+      <div className="profile-content">
+        <h2>My Profile</h2>
+        <p className="subtitle">View and update your account details</p>
+
+     
+        <div className="card">
+          <div className="card-header">
+            <h3>Account Information</h3>
+            <span className="member-info">
+              <span className="role-badge">USER</span> Member since: Dec 2025
+            </span>
+          </div>
+
+          {infoMessage && <p className="message">{infoMessage}</p>}
+
+          <form onSubmit={handleInfoSave}>
+            <div className="row">
+              <div className="field">
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label>Phone Number</label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label>Email Address</label>
+              <input type="email" value={email} disabled />
+              <small className="hint">Email cannot be changed</small>
+            </div>
+
+            <div className="btn-right">
+              <button type="submit" className="btn-mint">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Card 2: Change Password */}
+        <div className="card">
+          <h3>Change Password</h3>
+          {passwordMessage && <p className="message">{passwordMessage}</p>}
+
+          <form onSubmit={handlePasswordSave}>
+            <div className="field">
+              <label>Current Password</label>
+              <input
+                type="password"
+                placeholder="Enter current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="row">
+              <div className="field">
+                <label>New Password</label>
+                <input
+                  type="password"
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label>Confirm New Password</label>
+                <input
+                  type="password"
+                  placeholder="Re-enter new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="btn-right">
+              <button type="submit" className="btn-mint">
+                Update Password
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
