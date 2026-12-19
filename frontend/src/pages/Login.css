@@ -1,0 +1,154 @@
+
+.login-container {
+    width: 100%;
+    height: 100vh;
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+    color: #171e30;
+    overflow: hidden;
+}
+
+/* Header */
+
+.login-header {
+    width: 100%;
+    height: 70px;
+    padding: 0 5.5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.login-header h2 {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.register-btn {
+    width: 83px;
+    height: 31px;
+    background-color: #70d1a9;
+    color: #102333;
+    border: none;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Login Card */
+
+.login-card {
+    width: 334px;
+    height: 364px;
+    padding: 28px;
+    margin: 93px auto 0;
+    background-color: #f9fafc;
+    border: 1px solid #d0d5da;
+    border-radius: 10px;
+}
+
+.login-card h1 {
+    text-align: center;
+    font-size: 21px;
+    margin: 0 0 9px;
+}
+
+.login-subtitle {
+    text-align: center;
+    color: #788294;
+    font-size: 11px;
+    margin: 0 0 24px;
+}
+
+/* Input Fields */
+
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.input-group input {
+    display: block;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #d0d5da;
+    border-radius: 7px;
+    font-size: 12px;
+    outline: none;
+    background-color: #ffffff;
+    color: #171e30;
+}
+
+.input-group input:focus {
+    border-color: #70d1a9;
+}
+
+.input-group input::placeholder {
+    color: #788294;
+}
+
+/* Error Message */
+
+.error-message {
+    color: #e53935;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* Forgot Password */
+
+.forgot-password {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 17px;
+}
+
+.forgot-password a {
+    color: #70cda5;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Login Button */
+
+.login-btn {
+    width: 100%;
+    height: 36px;
+    background-color: #70d1a9;
+    color: #102333;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn:hover,
+.register-btn:hover {
+    background-color: #5fc49a;
+}
+
+/* Register Text */
+
+.register-text {
+    text-align: center;
+    margin-top: 23px;
+    color: #788294;
+    font-size: 11px;
+}
+
+.register-text a {
+    color: #70cda5;
+    text-decoration: none;
+    font-weight: bold;
+}
+
