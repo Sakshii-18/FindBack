@@ -9,12 +9,15 @@ function Login() {
 
     const [emailError, setEmailError] = useState("");
     const [passwordError, setPasswordError] = useState("");
+    // to connect with the backend 
+    const [serverError, setServerError] = useState("");
 
-    const handleLogin = (e) => {
+    const handleLogin = async(e) => {
         e.preventDefault();
 
         setEmailError("");
         setPasswordError("");
+        setServerError("");
 
         let isValid = true;
 
@@ -32,8 +35,26 @@ function Login() {
             isValid = false;
         }
 
-        if (isValid) {
-            alert("login sucessfull.");
+        if (!isValid) return;
+
+        try {
+            const response = await fetch("http://localhost:8081/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ email, password }),
+            });
+
+            const message = await response.text();
+
+                if (response.ok) {
+                    alert(message);
+                } else {
+                    setServerError(message);
+                }
+        } catch (error) {
+            setServerError("Unable to connect to the server. Is the backend running?");
         }
     };
 
@@ -99,6 +120,9 @@ function Login() {
                         )}
 
                     </div>
+                    {serverError && (
+                        <p className="error-message">{serverError}</p>
+                    )}
 
                     <div className="forgot-password">
                         <a href="#">Forgot Password?</a>
