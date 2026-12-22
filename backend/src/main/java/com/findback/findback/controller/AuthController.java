@@ -7,6 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+//imports for jwt token 
+import com.findback.findback.security.JwtUtil;
+import java.util.HashMap;
+import java.util.Map;
 
 
 // for login import following
@@ -28,6 +32,10 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    // injected for jwt security
+    @Autowired
+    private JwtUtil jwtUtil;
+
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -46,7 +54,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
 
         if (optionalUser.isEmpty()) {
@@ -61,7 +69,15 @@ public class AuthController {
                     .body("Invalid email or password");
         }
 
-        return ResponseEntity.ok("Login successful");
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
+
+        Map<String, String> response = new HashMap<>();
+        response.put("token", token);
+        response.put("role", user.getRole());
+        response.put("name", user.getName());
+        response.put("email", user.getEmail());
+
+        return ResponseEntity.ok(response);
     }
 }
 
