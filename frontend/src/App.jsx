@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
+import ReportLostDocument from "./pages/ReportLostDocument";
+import MyLostReports from "./pages/MyLostReports";
 
 import Login from "./pages/Login";
 // import UserDashboard from "./pages/UserDashboard";
@@ -14,6 +16,8 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<Login />} />
         {/* <Route path="/dashboard" element={<UserDashboard />} /> */}
+        <Route path="/report-lost" element={<ReportLostDocument />} />
+        <Route path="/my-lost-reports" element={<MyLostReports />} />
       </Routes>
     </BrowserRouter>
   );
