@@ -29,11 +29,14 @@ public class JwtAuthFilter  extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
+        System.out.println(">>> AUTH HEADER: " + authHeader);
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
+            boolean valid = jwtUtil.isTokenValid(token); // <-- ADD
+            System.out.println(">>> TOKEN VALID: " + valid); // <-- ADD
 
-            if (jwtUtil.isTokenValid(token)) {
+            if (valid) {
                 String email = jwtUtil.extractEmail(token);
                 String role = jwtUtil.extractRole(token);
 
