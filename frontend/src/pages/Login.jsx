@@ -46,13 +46,19 @@ function Login() {
                 body: JSON.stringify({ email, password }),
             });
 
-            const message = await response.text();
+            if (response.ok) {
+                const data = await response.json();
 
-                if (response.ok) {
-                    alert(message);
-                } else {
-                    setServerError(message);
-                }
+                localStorage.setItem("token", data.token);
+                localStorage.setItem("role", data.role);
+                localStorage.setItem("name", data.name);
+                localStorage.setItem("email", data.email);
+
+                alert(`Welcome back, ${data.name}!`);
+            } else {
+                const errorText = await response.text();
+                setServerError(errorText || "Invalid email or password");
+            }
         } catch (error) {
             setServerError("Unable to connect to the server. Is the backend running?");
         }
