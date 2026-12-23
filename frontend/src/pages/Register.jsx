@@ -35,24 +35,21 @@ export default function Register() {
       setMessage("Passwords do not match.");
       return;
     }
+  
 
     try {
-      const response = await fetch("http://localhost:8080/api/auth/register", {
+      const response = await fetch("http://localhost:8081/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, phone, password }),
       });
 
-      if (response.ok) {
-        setMessage("Account created successfully!");
-      } else {
-        setMessage("Registration failed.");
-      }
+      const text = await response.text();
+      setMessage(text);
     } catch {
       setMessage("Server not reachable.");
     }
-  };
-
+  }
  return (
     <div className="page">
       <nav className="navbar">
