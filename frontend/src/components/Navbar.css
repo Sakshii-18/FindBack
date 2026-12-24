@@ -1,0 +1,79 @@
+.fb-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 40px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+.fb-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.fb-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-nav-links a {
+  text-decoration: none;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.fb-nav-links a:hover {
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+.fb-nav-links a.fb-active {
+  background-color: #f0fdf4;
+  color: #166534;
+  font-weight: 600;
+}
+
+.fb-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fb-btn-profile {
+  text-decoration: none;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.fb-btn-profile.fb-profile-active {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.fb-btn-logout {
+  padding: 7px 14px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fb-btn-logout:hover {
+  background-color: #f8fafc;
+}

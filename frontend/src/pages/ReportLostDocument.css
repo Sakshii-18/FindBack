@@ -1,0 +1,170 @@
+/* ReportLostDocument.css */
+.report-lost-page {
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+/* Main Content */
+.rl-content {
+  max-width: 780px;
+  margin: 36px auto 60px;
+  padding: 0 24px;
+}
+
+.rl-back-link {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #166534;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rl-back-link:hover {
+  text-decoration: underline;
+}
+
+.rl-content h2 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.rl-subtitle {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: #64748b;
+}
+
+/* Form Card */
+.rl-card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 28px 32px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.rl-message {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+
+.rl-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.rl-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.rl-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.rl-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.rl-row .rl-field {
+  margin-bottom: 0;
+}
+
+.rl-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.rl-field input,
+.rl-field select,
+.rl-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+}
+
+.rl-field input::placeholder,
+.rl-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.rl-field input:focus,
+.rl-field select:focus,
+.rl-field textarea:focus {
+  border-color: #74d3a8;
+  box-shadow: 0 0 0 3px rgba(116, 211, 168, 0.25);
+}
+
+.rl-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.rl-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Action Buttons */
+.rl-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rl-btn-cancel {
+  padding: 10px 20px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rl-btn-cancel:hover {
+  background-color: #f8fafc;
+}
+
+.rl-btn-submit {
+  padding: 10px 22px;
+  background-color: #74d3a8;
+  border: none;
+  border-radius: 8px;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rl-btn-submit:hover {
+  background-color: #5fc497;
+}

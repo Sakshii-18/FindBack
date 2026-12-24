@@ -1,0 +1,247 @@
+.my-found-page {
+    min-height: 100vh;
+    background-color: #ffffff;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+}
+
+/* Navbar (reuses FindBack layout with mint active pill) */
+.fb-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 48px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #ffffff;
+}
+
+.fb-brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.fb-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.fb-nav-links a {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.fb-nav-links a.active-pill {
+    background-color: #74d3a8;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.fb-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.fb-profile-link {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.fb-logout-btn {
+    padding: 8px 18px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.fb-logout-btn:hover {
+    background-color: #f8fafc;
+}
+
+/* Main Content */
+.my-found-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+}
+
+.back-link {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    text-decoration: none;
+    margin-bottom: 18px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.page-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.page-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 15px;
+    color: #475569;
+    margin: 0;
+}
+
+.report-new-btn {
+    padding: 12px 20px;
+    background-color: #74d3a8;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.report-new-btn:hover {
+    background-color: #5fc798;
+}
+
+/* Table Card */
+.reports-table-card {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.reports-table thead {
+    background-color: #f8fafc;
+}
+
+.reports-table th {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.reports-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.reports-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.doc-type-cell {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.doc-name-cell {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.desc-cell {
+    max-width: 240px;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.date-cell,
+.loc-cell {
+    white-space: nowrap;
+    color: #475569;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-badge.open {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.status-badge.under-review {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.resolved {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.reports-count {
+    font-size: 13px;
+    color: #475569;
+    margin: 14px 4px 0;
+}
+
+.table-message,
+.empty-row {
+    text-align: center;
+    padding: 28px 16px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.table-error {
+    text-align: center;
+    padding: 20px;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 500;
+}

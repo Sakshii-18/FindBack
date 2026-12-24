@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import "./MyLostReports.css";
 
 export default function MyLostReports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedReport, setSelectedReport] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     const fetchReports = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:8081/api/lost-reports/my?userId=1"
-        );
+        const response = await fetch("http://localhost:8081/api/lost-reports/my", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.status === 401 || response.status === 403) {
+          localStorage.clear();
+          navigate("/login");
+          return;
+        }
         if (!response.ok) {
           throw new Error("Failed to load lost reports.");
         }
@@ -26,114 +39,100 @@ export default function MyLostReports() {
     };
 
     fetchReports();
-  }, []);
+  }, [navigate]);
 
-  const getStatusStyle = (status) => {
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "—";
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const getStatusClass = (status) => {
     const s = (status || "").toLowerCase();
-    if (s === "resolved") return { background: "#DCFCE7", color: "#166534" };
-    if (s === "under review") return { background: "#FEF3C7", color: "#92400E" };
-    return { background: "#DBEAFE", color: "#1E40AF" }; // open
+    if (s === "resolved") return "mlr-badge mlr-resolved";
+    if (s === "under review") return "mlr-badge mlr-review";
+    return "mlr-badge mlr-open";
   };
 
   return (
-    <div style={{ maxWidth: "1000px", margin: "40px auto", padding: "24px", background: "#F8FAFC", border: "1px solid #CBD5E1", borderRadius: "10px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-        <h2 style={{ margin: 0 }}>My Lost Reports</h2>
-        <Link
-          to="/report-lost"
-          style={{
-            background: "#74D3A8",
-            color: "#0F172A",
-            padding: "8px 14px",
-            borderRadius: "6px",
-            textDecoration: "none",
-            fontWeight: "700",
-          }}
-        >
-          + Report Lost Document
+    <div className="mlr-page">
+      <Navbar />
+
+      <div className="mlr-content">
+        <Link to="/dashboard" className="mlr-back-link">
+          ← Back to My Dashboard
         </Link>
-      </div>
 
-      {loading && <p>Loading your reports...</p>}
-      {error && <p style={{ color: "#B91C1C", fontWeight: "600" }}>{error}</p>}
-
-      {!loading && !error && reports.length === 0 && (
-        <p style={{ color: "#64748B" }}>You have not submitted any lost-document reports yet.</p>
-      )}
-
-      {!loading && !error && reports.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", background: "#FFFFFF" }}>
-            <thead>
-              <tr style={{ background: "#F1F5F9", textAlign: "left" }}>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>ID</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Document Type</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Document Name</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Lost Date</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Location</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Status</th>
-                <th style={{ padding: "10px", borderBottom: "1px solid #CBD5E1" }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reports.map((report) => (
-                <tr key={report.lostReportId} style={{ borderBottom: "1px solid #E2E8F0" }}>
-                  <td style={{ padding: "10px" }}>L-{report.lostReportId}</td>
-                  <td style={{ padding: "10px" }}>{report.documentType}</td>
-                  <td style={{ padding: "10px" }}>{report.documentName}</td>
-                  <td style={{ padding: "10px" }}>{report.lostDate}</td>
-                  <td style={{ padding: "10px" }}>{report.lostLocation}</td>
-                  <td style={{ padding: "10px" }}>
-                    <span
-                      style={{
-                        ...getStatusStyle(report.status),
-                        padding: "4px 10px",
-                        borderRadius: "12px",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                        textTransform: "capitalize",
-                      }}
-                    >
-                      {report.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: "10px" }}>
-                    <button
-                      onClick={() => setSelectedReport(report)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#1E3A8A",
-                        cursor: "pointer",
-                        fontWeight: "600",
-                      }}
-                    >
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {selectedReport && (
-        <div style={{ marginTop: "20px", padding: "16px", background: "#FFFFFF", border: "1px solid #CBD5E1", borderRadius: "8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h3 style={{ margin: 0 }}>Report L-{selectedReport.lostReportId} Details</h3>
-            <button onClick={() => setSelectedReport(null)} style={{ cursor: "pointer" }}>
-              Close
-            </button>
+        <div className="mlr-header">
+          <div>
+            <h2>My Lost Reports</h2>
+            <p className="mlr-subtitle">
+              View all lost-document reports you have submitted
+            </p>
           </div>
-          <p><strong>Document Type:</strong> {selectedReport.documentType}</p>
-          <p><strong>Document Name:</strong> {selectedReport.documentName}</p>
-          <p><strong>Description:</strong> {selectedReport.description || "—"}</p>
-          <p><strong>Lost Date:</strong> {selectedReport.lostDate}</p>
-          <p><strong>Lost Location:</strong> {selectedReport.lostLocation}</p>
-          <p><strong>Status:</strong> {selectedReport.status}</p>
+          <Link to="/report-lost" className="mlr-btn-mint">
+            + Report Lost Document
+          </Link>
         </div>
-      )}
+
+        <div className="mlr-card">
+          {loading && <p className="mlr-state-text">Loading your reports...</p>}
+          {error && <p className="mlr-error-text">{error}</p>}
+
+          {!loading && !error && reports.length === 0 && (
+            <p className="mlr-state-text">
+              You have not submitted any lost-document reports yet.
+            </p>
+          )}
+
+          {!loading && !error && reports.length > 0 && (
+            <>
+              <div className="mlr-table-wrap">
+                <table className="mlr-table">
+                  <thead>
+                    <tr>
+                      <th>Document Type</th>
+                      <th>Document Name</th>
+                      <th>Description</th>
+                      <th>Lost Date</th>
+                      <th>Lost Location</th>
+                      <th>Status</th>
+                      <th>Submitted On</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reports.map((report) => (
+                      <tr key={report.lostReportId}>
+                        <td>{report.documentType}</td>
+                        <td className="mlr-doc-name">{report.documentName}</td>
+                        <td className="mlr-desc">{report.description || "—"}</td>
+                        <td>{formatDate(report.lostDate)}</td>
+                        <td>{report.lostLocation}</td>
+                        <td>
+                          <span className={getStatusClass(report.status)}>
+                            {report.status || "Open"}
+                          </span>
+                        </td>
+                        <td>{formatDate(report.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="mlr-footer">
+                Showing {reports.length} submitted{" "}
+                {reports.length === 1 ? "report" : "reports"}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

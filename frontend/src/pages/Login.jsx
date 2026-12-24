@@ -1,153 +1,125 @@
-
 import { useState } from "react";
 import "./Login.css";
+import { Link } from "react-router-dom";
 
 function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  // to connect with the backend
+  const [serverError, setServerError] = useState("");
 
-    const [emailError, setEmailError] = useState("");
-    const [passwordError, setPasswordError] = useState("");
-    // to connect with the backend 
-    const [serverError, setServerError] = useState("");
+  const handleLogin = async (e) => {
+    e.preventDefault();
 
-    const handleLogin = async(e) => {
-        e.preventDefault();
+    setEmailError("");
+    setPasswordError("");
+    setServerError("");
 
-        setEmailError("");
-        setPasswordError("");
-        setServerError("");
+    let isValid = true;
 
-        let isValid = true;
+    if (email.trim() === "") {
+      setEmailError("Please enter your email address");
+      isValid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError("Please enter a valid email address");
+      isValid = false;
+    }
 
-        if (email.trim() === "") {
-            setEmailError("Please enter your email address");
-            isValid = false;
-        }
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            setEmailError("Please enter a valid email address");
-            isValid = false;
-        }
+    if (password.trim() === "") {
+      setPasswordError("Please enter your password");
+      isValid = false;
+    }
 
-        if (password.trim() === "") {
-            setPasswordError("Please enter your password");
-            isValid = false;
-        }
+    if (!isValid) return;
 
-        if (!isValid) return;
+    try {
+      const response = await fetch("http://localhost:8081/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-        try {
-            const response = await fetch("http://localhost:8081/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ email, password }),
-            });
+      if (response.ok) {
+        const data = await response.json();
 
-            if (response.ok) {
-                const data = await response.json();
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("name", data.name);
+        localStorage.setItem("email", data.email);
 
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("role", data.role);
-                localStorage.setItem("name", data.name);
-                localStorage.setItem("email", data.email);
+        alert(`Welcome back, ${data.name}!`);
+      } else {
+        const errorText = await response.text();
+        setServerError(errorText || "Invalid email or password");
+      }
+    } catch (error) {
+      setServerError(
+        "Unable to connect to the server. Is the backend running?",
+      );
+    }
+  };
 
-                alert(`Welcome back, ${data.name}!`);
-            } else {
-                const errorText = await response.text();
-                setServerError(errorText || "Invalid email or password");
-            }
-        } catch (error) {
-            setServerError("Unable to connect to the server. Is the backend running?");
-        }
-    };
+  return (
+    <div className="login-container">
+      <header className="login-header">
+        <h2>FindBack</h2>
+      </header>
 
-    return (
-        <div className="login-container">
+      <div className="login-card">
+        <h1>Welcome Back</h1>
 
-            <header className="login-header">
+        <p className="login-subtitle">Login to your FindBack account</p>
 
-                <h2>FindBack</h2>
+        <form onSubmit={handleLogin} noValidate>
+          <div className="input-group">
+            <label htmlFor="email">Email Address</label>
 
-                <button type="button" className="register-btn">
-                    Register
-                </button>
+            <input
+              type="text"
+              id="email"
+              placeholder="Enter your email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
-            </header>
+            {emailError && <p className="error-message">{emailError}</p>}
+          </div>
 
-            <div className="login-card">
+          <div className="input-group">
+            <label htmlFor="password">Password</label>
 
-                <h1>Welcome Back</h1>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
-                <p className="login-subtitle">
-                    Login to your FindBack account
-                </p>
+            {passwordError && <p className="error-message">{passwordError}</p>}
+          </div>
+          {serverError && <p className="error-message">{serverError}</p>}
 
-                <form onSubmit={handleLogin} noValidate>
+          <div className="forgot-password">
+            <a href="#">Forgot Password?</a>
+          </div>
 
-                    <div className="input-group">
+          <button type="submit" className="login-btn">
+            Login
+          </button>
+        </form>
 
-                        <label htmlFor="email">
-                            Email Address
-                        </label>
-
-                        <input
-                            type="text"
-                            id="email"
-                            placeholder="Enter your email address"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-
-                        {emailError && (
-                            <p className="error-message">{emailError}</p>
-                        )}
-
-                    </div>
-
-                    <div className="input-group">
-
-                        <label htmlFor="password">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-
-                        {passwordError && (
-                            <p className="error-message">{passwordError}</p>
-                        )}
-
-                    </div>
-                    {serverError && (
-                        <p className="error-message">{serverError}</p>
-                    )}
-
-                    <div className="forgot-password">
-                        <a href="#">Forgot Password?</a>
-                    </div>
-
-                    <button type="submit" className="login-btn">
-                        Login
-                    </button>
-
-                </form>
-
-                <p className="register-text">
-                    Don't have an account? <a href="#">Register</a>
-                </p>
-
-            </div>
-
-        </div>
-    );
+        <p className="register-text">
+          Don't have an account? <Link to="/register">Register</Link>
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export default Login;
