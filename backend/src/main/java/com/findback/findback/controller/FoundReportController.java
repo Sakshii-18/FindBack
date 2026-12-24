@@ -1,5 +1,6 @@
 package com.findback.findback.controller;
 
+import com.findback.findback.dto.FoundReportRequest;
 import com.findback.findback.entity.FoundReport;
 import com.findback.findback.entity.User;
 import com.findback.findback.repository.FoundReportRepository;
@@ -29,7 +30,7 @@ public class FoundReportController {
 
     @PostMapping
     public ResponseEntity<?> createFoundReport(
-            @RequestBody FoundReport reportRequest,
+            @RequestBody FoundReportRequest reportRequest,
             Authentication authentication
     ) {
         String email = authentication.getName();
@@ -39,10 +40,16 @@ public class FoundReportController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         }
 
-        reportRequest.setUser(optionalUser.get());
-        reportRequest.setStatus("open");
+        FoundReport foundReport = new FoundReport();
+        foundReport.setUser(optionalUser.get());
+        foundReport.setDocumentType(reportRequest.getDocumentType());
+        foundReport.setDocumentName(reportRequest.getDocumentName());
+        foundReport.setDescription(reportRequest.getDescription());
+        foundReport.setFoundDate(reportRequest.getFoundDate());
+        foundReport.setFoundLocation(reportRequest.getFoundLocation());
+        foundReport.setStatus("open");
 
-        FoundReport savedReport = foundReportRepository.save(reportRequest);
+        FoundReport savedReport = foundReportRepository.save(foundReport);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedReport);
     }
 
