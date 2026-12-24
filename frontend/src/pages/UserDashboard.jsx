@@ -32,71 +32,180 @@ export default function UserDashboard() {
       .catch(() => setError("Could not load dashboard."));
   }, [navigate]);
 
+  const recentReports = data?.recentReports || [];
+  const recentNotifications = data?.recentNotifications || [];
+
+  const getStatusClass = (status) => {
+    const s = (status || "").toLowerCase();
+    if (s === "resolved" || s === "closed") return "status-text status-closed";
+    if (s === "under review") return "status-text status-review";
+    return "status-text status-open";
+  };
+
   return (
-    <div className="ud-page">
+    <div className="dashboard-page">
       <Navbar />
 
-      <div className="ud-content">
-        <div className="ud-header">
+      <div className="dashboard-container">
+        {/* Header Row */}
+        <div className="dashboard-header">
           <div>
-            <h2>Welcome{data?.name ? `, ${data.name}` : ""}</h2>
-            <p className="ud-subtitle">
-              Track your lost and found document reports and stay updated
+            <h2>Welcome back{data?.name ? `, ${data.name}` : ""}</h2>
+            <p className="dashboard-subtitle">
+              Track your submitted lost and found document reports
             </p>
           </div>
-          <Link to="/report-lost" className="ud-btn-mint">
-            + Report Lost Document
-          </Link>
+          <div className="header-buttons">
+            <Link to="/report-lost" className="btn-primary">
+              + Report Lost Document
+            </Link>
+            <Link to="/report-found" className="btn-secondary">
+              + Report Found Document
+            </Link>
+          </div>
         </div>
 
-        {error && <p className="ud-error">{error}</p>}
-        {!data && !error && <p className="ud-loading">Loading dashboard...</p>}
+        {error && <p className="error-message">{error}</p>}
+        {!data && !error && <p className="loading-message">Loading dashboard...</p>}
 
         {data && (
           <>
-            <div className="ud-stats-grid">
-              <div className="ud-stat-card">
-                <span className="ud-stat-label">Lost Reports</span>
-                <span className="ud-stat-value">{data.lostReportsCount}</span>
-                <Link to="/my-lost-reports" className="ud-stat-link">
-                  View my lost reports →
-                </Link>
-              </div>
-
-              <div className="ud-stat-card">
-                <span className="ud-stat-label">Found Reports</span>
-                <span className="ud-stat-value">{data.foundReportsCount}</span>
-                <Link to="/my-found-reports" className="ud-stat-link">
-                  View my found reports →
-                </Link>
-              </div>
-
-              <div className="ud-stat-card">
-                <span className="ud-stat-label">Unread Notifications</span>
-                <span className="ud-stat-value">
-                  {data.unreadNotificationsCount}
+            {/* 3 Stat Cards */}
+            <div className="stats-row">
+              <div className="stat-card">
+                <div className="stat-details">
+                  <span className="stat-label">My Lost Reports</span>
+                  <span className="stat-number">
+                    {data.lostReportsCount ?? 0}
+                  </span>
+                </div>
+                <span className="stat-icon icon-orange" aria-hidden="true">
+                  📄
                 </span>
-                <Link to="/notifications" className="ud-stat-link">
-                  View notifications →
-                </Link>
+              </div>
+
+              <div className="stat-card">
+                <div className="stat-details">
+                  <span className="stat-label">My Found Reports</span>
+                  <span className="stat-number">
+                    {data.foundReportsCount ?? 0}
+                  </span>
+                </div>
+                <span className="stat-icon icon-green" aria-hidden="true">
+                  📄
+                </span>
+              </div>
+
+              <div className="stat-card">
+                <div className="stat-details">
+                  <span className="stat-label">Unread Notifications</span>
+                  <span className="stat-number">
+                    {data.unreadNotificationsCount ?? 0}
+                  </span>
+                </div>
+                <span className="stat-icon icon-blue" aria-hidden="true">
+                  🔔
+                </span>
               </div>
             </div>
 
-            <div className="ud-actions-card">
-              <h3>Quick Actions</h3>
-              <div className="ud-actions-grid">
-                <Link to="/report-lost" className="ud-action-btn">
-                  Report Lost Document
-                </Link>
-                <Link to="/my-lost-reports" className="ud-action-btn">
-                  My Lost Reports
-                </Link>
-                <Link to="/profile" className="ud-action-btn">
-                  Manage Profile
-                </Link>
-                <Link to="/notifications" className="ud-action-btn">
-                  Notifications
-                </Link>
+            {/* Bottom 2-Column Section */}
+            <div className="dashboard-grid">
+              {/* Left: My Recent Reports */}
+              <div className="panel-card">
+                <div className="panel-header">
+                  <h3>My Recent Reports</h3>
+                  <p>Your latest lost and found document submissions</p>
+                </div>
+
+                <div className="table-wrapper">
+                  <table className="reports-table">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Document Type</th>
+                        <th>Document Name</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentReports.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="empty-state">
+                            No recent reports yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        recentReports.map((r, idx) => (
+                          <tr key={r.id || idx}>
+                            <td>
+                              <span
+                                className={`type-badge ${
+                                  (r.type || "").toLowerCase() === "found"
+                                    ? "badge-found"
+                                    : "badge-lost"
+                                }`}
+                              >
+                                {r.type || "Lost"}
+                              </span>
+                            </td>
+                            <td>{r.documentType}</td>
+                            <td className="document-name">{r.documentName}</td>
+                            <td>{r.date}</td>
+                            <td>{r.location}</td>
+                            <td>
+                              <span className={getStatusClass(r.status)}>
+                                {r.status || "Open"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="panel-footer">
+                  <Link to="/my-lost-reports" className="footer-link">
+                    View All Lost →
+                  </Link>
+                  <Link to="/my-found-reports" className="footer-link">
+                    View All Found →
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right: Recent Notifications */}
+              <div className="panel-card">
+                <div className="panel-header">
+                  <h3>Recent Notifications</h3>
+                  <p>Updates from the FindBack admin team</p>
+                </div>
+
+                <div className="notifications-list">
+                  {recentNotifications.length === 0 ? (
+                    <p className="empty-state">No notifications yet.</p>
+                  ) : (
+                    recentNotifications.map((n, idx) => (
+                      <div key={n.id || idx} className="notification-item">
+                        <div className="notification-header">
+                          <span className="notification-title">{n.title}</span>
+                          {!n.read && <span className="unread-dot" />}
+                        </div>
+                        <p className="notification-message">{n.message}</p>
+                        <span className="notification-date">{n.createdAt}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="panel-footer">
+                  <Link to="/notifications" className="footer-link">
+                    View All Notifications →
+                  </Link>
+                </div>
               </div>
             </div>
           </>
