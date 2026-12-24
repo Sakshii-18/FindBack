@@ -46,20 +46,59 @@ export default function Profile() {
   }, [navigate]);
 
   const handleInfoSave = (e) => {
+    const handleInfoSave = async (e) => {
     e.preventDefault();
-    setInfoMessage("Profile updated!");
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await fetch("http://localhost:8081/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, phone }),
+      });
+
+      if (res.ok) {
+        setInfoMessage("Profile updated!");
+      } else {
+        setInfoMessage("Failed to update profile.");
+      }
+    } catch {
+      setInfoMessage("Server not reachable.");
+    }
   };
 
-  const handlePasswordSave = (e) => {
+    const handlePasswordSave = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       setPasswordMessage("New passwords do not match.");
       return;
     }
-    setPasswordMessage("Password updated!");
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch("http://localhost:8081/api/profile/password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+
+      const text = await res.text();
+      setPasswordMessage(text);
+
+      if (res.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    } catch {
+      setPasswordMessage("Server not reachable.");
+    }
   };
 
   return (
