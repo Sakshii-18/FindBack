@@ -45,8 +45,7 @@ export default function Profile() {
       .catch(() => setInfoMessage("Could not load profile."));
   }, [navigate]);
 
-  const handleInfoSave = (e) => {
-    const handleInfoSave = async (e) => {
+  const handleInfoSave = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
 
@@ -70,7 +69,7 @@ export default function Profile() {
     }
   };
 
-    const handlePasswordSave = async (e) => {
+  const handlePasswordSave = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       setPasswordMessage("New passwords do not match.");
@@ -101,21 +100,28 @@ export default function Profile() {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate("/login");
+  };
+
   return (
     <div className="profile-page">
       <nav className="navbar">
         <span className="logo">FindBack</span>
 
         <div className="nav-links">
-          <a href="/dashboard">Dashboard</a>
-          <a href="/lost-reports">Lost Reports</a>
-          <a href="/found-reports">Found Reports</a>
-          <a href="/notifications">Notifications</a>
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/lost-reports">Lost Reports</Link>
+          <Link to="/found-reports">Found Reports</Link>
+          <Link to="/notifications">Notifications</Link>
         </div>
 
         <div className="nav-actions">
           <button className="btn-profile">Profile</button>
-          <button className="btn-logout">Logout</button>
+          <button className="btn-logout" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
       </nav>
 
@@ -123,12 +129,11 @@ export default function Profile() {
         <h2>My Profile</h2>
         <p className="subtitle">View and update your account details</p>
 
-     
         <div className="card">
           <div className="card-header">
             <h3>Account Information</h3>
             <span className="member-info">
-              <span className="role-badge">USER</span> Member since: Dec 2025
+              <span className="role-badge">{role}</span> Member since: Dec 2025
             </span>
           </div>
 
