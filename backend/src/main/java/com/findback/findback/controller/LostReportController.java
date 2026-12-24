@@ -7,6 +7,7 @@ import com.findback.findback.repository.LostReportRepository;
 import com.findback.findback.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,13 +23,13 @@ public class LostReportController {
     @Autowired
     private UserRepository userRepository;
 
-    // 1. Create a new lost report
+    // 1. Create a new lost report (uses logged-in user from JWT)
     @PostMapping
     public ResponseEntity<?> createLostReport(
-            @RequestParam Integer userId,
-            @RequestBody LostReportRequest request) {
+            @RequestBody LostReportRequest request,
+            Authentication authentication) {
 
-        User user = userRepository.findById(userId).orElse(null);
+        User user = userRepository.findByEmail(authentication.getName()).orElse(null);
         if (user == null) {
             return ResponseEntity.badRequest().body("User not found");
         }
@@ -46,23 +47,33 @@ public class LostReportController {
         return ResponseEntity.ok(saved);
     }
 
-    // 2. Get all lost reports for a specific user (newest first)
+    // 2. Get all lost reports for the logged-in user (newest first)
     @GetMapping("/my")
-    public ResponseEntity<List<LostReport>> getMyLostReports(@RequestParam Integer userId) {
-        return ResponseEntity.ok(lostReportRepository.findByUser_UserIdOrderByCreatedAtDesc(userId));
+    public ResponseEntity<?> getMyLostReports(Authentication authentication) {
+        User user = userRepository.findByEmail(authentication.getName()).orElse(null);
+        if (user == null) {
+            return ResponseEntity.badRequest().body("User not found");
+        }
+        List<LostReport> reports = lostReportRepository.findByUser_UserIdOrderByCreatedAtDesc(user.getUserId());
+        return ResponseEntity.ok(reports);
     }
 
-    // 3. Get a single lost report by ID (with ownership check)
+    // 3. Get a single lost report by ID (with ownership check from JWT)
     @GetMapping("/{id}")
     public ResponseEntity<?> getLostReportById(
             @PathVariable Integer id,
-            @RequestParam Integer userId) {
+            Authentication authentication) {
+
+        User user = userRepository.findByEmail(authentication.getName()).orElse(null);
+        if (user == null) {
+            return ResponseEntity.badRequest().body("User not found");
+        }
 
         LostReport report = lostReportRepository.findById(id).orElse(null);
         if (report == null) {
             return ResponseEntity.notFound().build();
         }
-        if (!report.getUser().getUserId().equals(userId)) {
+        if (!report.getUser().getUserId().equals(user.getUserId())) {
             return ResponseEntity.status(403).body("Forbidden: you do not own this report");
         }
         return ResponseEntity.ok(report);
