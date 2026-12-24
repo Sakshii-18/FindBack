@@ -5,6 +5,8 @@ import ReportLostDocument from "./pages/ReportLostDocument";
 import MyLostReports from "./pages/MyLostReports";
 
 import Login from "./pages/Login";
+import ReportFoundDocument from "./pages/ReportFoundDocument";
+// import MyFoundReports from "./pages/MyFoundReports";
 // import UserDashboard from "./pages/UserDashboard";
 
 
@@ -19,6 +21,8 @@ function App() {
         {/* <Route path="/dashboard" element={<UserDashboard />} /> */}
         <Route path="/report-lost" element={<ReportLostDocument />} />
         <Route path="/my-lost-reports" element={<MyLostReports />} />
+        <Route path="/report-found" element={<ReportFoundDocument />} />
+        {/* <Route path="/my-found-reports" element={<MyFoundReports />} /> */}
       </Routes>
     </BrowserRouter>
   );
