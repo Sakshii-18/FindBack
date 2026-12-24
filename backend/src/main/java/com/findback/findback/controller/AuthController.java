@@ -12,7 +12,7 @@ import com.findback.findback.security.JwtUtil;
 import java.util.HashMap;
 import java.util.Map;
 //for login
-import com.findback.findback.dto.LoginRequest;
+import com.findback.findback.dto.LoginRequemadest;
 import org.springframework.http.HttpStatus;
 import java.util.Optional;
 
