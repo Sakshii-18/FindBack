@@ -1,0 +1,253 @@
+.found-page {
+    min-height: 100vh;
+    background-color: #ffffff;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+}
+
+/* Navbar */
+.fb-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 48px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #ffffff;
+}
+
+.fb-brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.fb-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.fb-nav-links a {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.fb-nav-links a.active {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.fb-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.fb-profile-link {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.fb-logout-btn {
+    padding: 8px 18px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.fb-logout-btn:hover {
+    background-color: #f8fafc;
+}
+
+/* Main Content */
+.found-main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+}
+
+.back-link {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e5b47;
+    text-decoration: none;
+    margin-bottom: 18px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.page-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+    font-size: 15px;
+    color: #475569;
+    margin: 0 0 28px 0;
+}
+
+/* Form Card */
+.found-form-card {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 32px;
+}
+
+.form-row {
+    display: grid;
+    gap: 20px;
+}
+
+.form-row.two-col {
+    grid-template-columns: 1.25fr 1fr;
+}
+
+.form-row.date-location-col {
+    grid-template-columns: 1fr 2fr;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #74d3a8;
+    box-shadow: 0 0 0 3px rgba(116, 211, 168, 0.25);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.helper-text {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 8px;
+}
+
+.info-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #475569;
+    margin-top: 10px;
+}
+
+.info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.2px solid #475569;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.form-divider {
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 8px 0 24px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.cancel-btn {
+    padding: 12px 24px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.cancel-btn:hover {
+    background-color: #f8fafc;
+}
+
+.submit-btn {
+    padding: 12px 24px;
+    background-color: #74d3a8;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background-color: #5fc798;
+}
+
+.submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #b91c1c;
+    font-size: 13px;
+    margin: 0 0 12px;
+    font-weight: 500;
+}
+
+.success-message {
+    color: #166534;
+    font-size: 13px;
+    margin: 0 0 12px;
+    font-weight: 600;
+}
