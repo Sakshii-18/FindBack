@@ -30,7 +30,7 @@ public class DashboardController {
             return ResponseEntity.notFound().build();
         }
 
-        int lostCount = lostReportRepository.findByUser_UserIdOrderByLostReportIdDesc(user.getUserId()).size();
+        int lostCount = lostReportRepository.findByUser_UserIdOrderByCreatedAtDesc(user.getUserId()).size();
 
         return ResponseEntity.ok(Map.of(
                 "name", user.getName(),

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Profile.css";
 
 export default function Profile() {
-  const [name, setName] = useState("Shreya Patil");
-  const [phone, setPhone] = useState("+919896951573");
-  const [email] = useState("shreya.patil@gmail.com");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("USER");
   const [infoMessage, setInfoMessage] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -12,21 +14,95 @@ export default function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
 
-  const handleInfoSave = (e) => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    fetch("http://localhost:8081/api/profile", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.clear();
+          navigate("/login");
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setName(data.name || "");
+          setPhone(data.phone || "");
+          setEmail(data.email || "");
+          setRole(data.role || "USER");
+        }
+      })
+      .catch(() => setInfoMessage("Could not load profile."));
+  }, [navigate]);
+
+  const handleInfoSave = async (e) => {
     e.preventDefault();
-    setInfoMessage("Profile updated!");
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await fetch("http://localhost:8081/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, phone }),
+      });
+
+      if (res.ok) {
+        setInfoMessage("Profile updated!");
+      } else {
+        setInfoMessage("Failed to update profile.");
+      }
+    } catch {
+      setInfoMessage("Server not reachable.");
+    }
   };
 
-  const handlePasswordSave = (e) => {
+  const handlePasswordSave = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       setPasswordMessage("New passwords do not match.");
       return;
     }
-    setPasswordMessage("Password updated!");
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch("http://localhost:8081/api/profile/password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+
+      const text = await res.text();
+      setPasswordMessage(text);
+
+      if (res.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    } catch {
+      setPasswordMessage("Server not reachable.");
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate("/login");
   };
 
   return (
@@ -35,15 +111,17 @@ export default function Profile() {
         <span className="logo">FindBack</span>
 
         <div className="nav-links">
-          <a href="/dashboard">Dashboard</a>
-          <a href="/lost-reports">Lost Reports</a>
-          <a href="/found-reports">Found Reports</a>
-          <a href="/notifications">Notifications</a>
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/lost-reports">Lost Reports</Link>
+          <Link to="/found-reports">Found Reports</Link>
+          <Link to="/notifications">Notifications</Link>
         </div>
 
         <div className="nav-actions">
           <button className="btn-profile">Profile</button>
-          <button className="btn-logout">Logout</button>
+          <button className="btn-logout" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
       </nav>
 
@@ -51,12 +129,11 @@ export default function Profile() {
         <h2>My Profile</h2>
         <p className="subtitle">View and update your account details</p>
 
-     
         <div className="card">
           <div className="card-header">
             <h3>Account Information</h3>
             <span className="member-info">
-              <span className="role-badge">USER</span> Member since: Dec 2025
+              <span className="role-badge">{role}</span> Member since: Dec 2025
             </span>
           </div>
 
