@@ -7,6 +7,7 @@ import com.findback.findback.repository.NotificationRepository;
 import com.findback.findback.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,13 +22,13 @@ public class NotificationController {
     @Autowired
     private UserRepository userRepository;
 
-    // 1. Admin sends a notification
+    // 1. Admin sends a notification (sender comes from JWT)
     @PostMapping("/api/admin/notifications")
     public ResponseEntity<?> sendNotification(
-            @RequestParam Integer adminId,
+            Authentication authentication,
             @RequestBody NotificationRequest request) {
 
-        User admin = userRepository.findById(adminId).orElse(null);
+        User admin = userRepository.findByEmail(authentication.getName()).orElse(null);
         User recipient = userRepository.findById(request.getRecipientUserId()).orElse(null);
 
         if (admin == null || recipient == null) {
@@ -44,25 +45,34 @@ public class NotificationController {
         return ResponseEntity.ok(notificationRepository.save(notification));
     }
 
-    // 2. User views their own notifications (newest first)
+    // 2. Logged-in user views their own notifications (newest first)
     @GetMapping("/api/notifications/my")
-    public ResponseEntity<List<Notification>> getMyNotifications(@RequestParam Integer userId) {
+    public ResponseEntity<List<Notification>> getMyNotifications(Authentication authentication) {
+        User user = userRepository.findByEmail(authentication.getName()).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(401).build();
+        }
         return ResponseEntity.ok(
-            notificationRepository.findByRecipient_UserIdOrderByNotificationIdDesc(userId)
+            notificationRepository.findByRecipient_UserIdOrderByNotificationIdDesc(user.getUserId())
         );
     }
 
-    // 3. User marks a notification as read (with ownership check)
+    // 3. Logged-in user marks a notification as read (with ownership check)
     @PutMapping("/api/notifications/{id}/read")
     public ResponseEntity<?> markAsRead(
             @PathVariable Integer id,
-            @RequestParam Integer userId) {
+            Authentication authentication) {
 
+        User user = userRepository.findByEmail(authentication.getName()).orElse(null);
         Notification notification = notificationRepository.findById(id).orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.status(401).build();
+        }
         if (notification == null) {
             return ResponseEntity.notFound().build();
         }
-        if (!notification.getRecipient().getUserId().equals(userId)) {
+        if (!notification.getRecipient().getUserId().equals(user.getUserId())) {
             return ResponseEntity.status(403).body("Forbidden: you do not own this notification");
         }
 

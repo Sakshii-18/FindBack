@@ -13,17 +13,22 @@ export default function SendNotification() {
     setError("");
 
     try {
+      const token = localStorage.getItem("token");
+
       const response = await fetch(
-        "http://localhost:8081/api/admin/notifications?adminId=1",
+        "http://localhost:8081/api/admin/notifications",
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify({
             recipientUserId: Number(recipientUserId),
             notificationType,
             message,
           }),
-        }
+        },
       );
 
       if (response.ok) {
@@ -39,13 +44,27 @@ export default function SendNotification() {
   };
 
   return (
-    <div style={{ maxWidth: "600px", margin: "40px auto", padding: "24px", background: "#F8FAFC", border: "1px solid #CBD5E1", borderRadius: "10px" }}>
+    <div
+      style={{
+        maxWidth: "600px",
+        margin: "40px auto",
+        padding: "24px",
+        background: "#F8FAFC",
+        border: "1px solid #CBD5E1",
+        borderRadius: "10px",
+      }}
+    >
       <h2 style={{ marginTop: 0 }}>Send Notification</h2>
 
-      {status && <p style={{ color: "#15803D", fontWeight: "600" }}>{status}</p>}
+      {status && (
+        <p style={{ color: "#15803D", fontWeight: "600" }}>{status}</p>
+      )}
       {error && <p style={{ color: "#B91C1C", fontWeight: "600" }}>{error}</p>}
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+      >
         <label>
           Recipient User ID
           <input
