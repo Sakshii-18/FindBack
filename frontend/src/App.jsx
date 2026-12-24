@@ -10,7 +10,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import UserDashboard from "./pages/UserDashboard";
 // import ReportFoundDocument from "./pages/ReportFoundDocument";
 // import MyFoundReports from "./pages/MyFoundReports";
-// import ViewNotifications from "./pages/ViewNotifications";
 
 function App() {
   return (
@@ -18,10 +17,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Register />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/profile" element={<Profile />} />
-          <Route path="/login" element={<Login />} />
-        {/* <Route path="/dashboard" element={<UserDashboard />} /> */}
         <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
         <Route
           path="/dashboard"
           element={
@@ -34,10 +31,9 @@ function App() {
         <Route path="/my-lost-reports" element={<MyLostReports />} />
         <Route path="/send-notification" element={<SendNotification />} />
         <Route path="/notifications" element={<ViewNotifications />} />
-        
+
         {/* <Route path="/report-found" element={<ReportFoundDocument />} />
-        <Route path="/my-found-reports" element={<MyFoundReports />} />
-        <Route path="/notifications" element={<ViewNotifications />} /> */}
+        <Route path="/my-found-reports" element={<MyFoundReports />} /> */}
       </Routes>
     </BrowserRouter>
   );
