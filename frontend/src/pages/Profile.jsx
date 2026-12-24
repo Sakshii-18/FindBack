@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Profile.css";
 
 export default function Profile() {
-  const [name, setName] = useState("Shreya Patil");
-  const [phone, setPhone] = useState("+919896951573");
-  const [email] = useState("shreya.patil@gmail.com");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("USER");
   const [infoMessage, setInfoMessage] = useState("");
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -12,9 +14,59 @@ export default function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
 
-  const handleInfoSave = (e) => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    fetch("http://localhost:8081/api/profile", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.clear();
+          navigate("/login");
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data) {
+          setName(data.name || "");
+          setPhone(data.phone || "");
+          setEmail(data.email || "");
+          setRole(data.role || "USER");
+        }
+      })
+      .catch(() => setInfoMessage("Could not load profile."));
+  }, [navigate]);
+
+  const handleInfoSave = async (e) => {
     e.preventDefault();
-    setInfoMessage("Profile updated!");
+    const token = localStorage.getItem("token");
+
+    try {
+      const res = await fetch("http://localhost:8081/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, phone }),
+      });
+
+      if (res.ok) {
+        setInfoMessage("Profile updated!");
+      } else {
+        setInfoMessage("Failed to update profile.");
+      }
+    } catch {
+      setInfoMessage("Server not reachable.");
+    }
   };
 
   const handlePasswordSave = (e) => {
