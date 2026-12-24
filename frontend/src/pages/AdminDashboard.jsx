@@ -306,7 +306,7 @@ function AdminDashboard() {
         </section>
       </main>
 
-      {/* Footer */}
+      
       <footer className="admin-footer">
         <span>FindBack / MES IMCC</span>
         <span>Lost and Found Document Reporting Platform</span>
