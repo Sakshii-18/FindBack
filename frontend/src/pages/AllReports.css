@@ -1,0 +1,351 @@
+.all-reports-page {
+    min-height: 100vh;
+    background-color: #ffffff;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+}
+
+.ar-main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+}
+
+/* Header */
+.ar-header {
+    margin-bottom: 24px;
+}
+
+.ar-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+}
+
+.ar-subtitle {
+    font-size: 15px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Filter Card */
+.ar-filter-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+}
+
+.ar-filter-row-top {
+    display: grid;
+    grid-template-columns: 2.6fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.ar-filter-row-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+}
+
+.ar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ar-field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.ar-search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.ar-search-icon {
+    position: absolute;
+    left: 12px;
+    color: #94a3b8;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.ar-search-input-wrap input {
+    width: 100%;
+    padding-left: 36px !important;
+}
+
+.ar-field input,
+.ar-field select {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+}
+
+.ar-field input:focus,
+.ar-field select:focus {
+    border-color: #74d3a8;
+}
+
+.ar-filter-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.ar-btn-primary {
+    padding: 10px 20px;
+    background-color: #74d3a8;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ar-btn-primary:hover {
+    background-color: #5fc798;
+}
+
+.ar-btn-secondary {
+    padding: 10px 18px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ar-btn-secondary:hover {
+    background-color: #f1f5f9;
+}
+
+/* Results Card */
+.ar-table-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px 24px;
+}
+
+.ar-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.ar-results-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+}
+
+.ar-results-count {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.ar-table-wrapper {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.ar-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.ar-table thead {
+    background-color: #f8fafc;
+}
+
+.ar-table th {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.ar-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    vertical-align: middle;
+}
+
+.ar-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ar-id-cell,
+.ar-name-cell {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+/* Type Badges */
+.type-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.type-badge.lost {
+    background-color: #fce7f3;
+    color: #9d174d;
+}
+
+.type-badge.found {
+    background-color: #f3e8ff;
+    color: #6b21a8;
+}
+
+/* Status Badges */
+.ar-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ar-status-badge.open {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.ar-status-badge.under-review {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.ar-status-badge.resolved {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.ar-view-link {
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.ar-view-link:hover {
+    text-decoration: underline;
+}
+
+.ar-message,
+.ar-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: #64748b;
+}
+
+.ar-error {
+    text-align: center;
+    padding: 20px;
+    color: #b91c1c;
+    font-weight: 500;
+}
+
+/* Modal */
+.ar-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.ar-modal {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    padding: 24px;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+}
+
+.ar-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.ar-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ar-modal-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.ar-modal-details {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ar-modal-details p {
+    margin: 4px 0;
+}
+
+.ar-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}

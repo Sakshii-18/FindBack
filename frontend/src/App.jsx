@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import UserDashboard from "./pages/UserDashboard";
 import ReportFoundDocument from "./pages/ReportFoundDocument";
 import MyFoundReports from "./pages/MyFoundReports";
+import AllReports from "./pages/AllReports";
 
 function App() {
   return (
@@ -34,6 +35,8 @@ function App() {
 
          <Route path="/report-found" element={<ReportFoundDocument />} />
         <Route path="/my-found-reports" element={<MyFoundReports />} /> 
+
+        <Route path="/admin/reports" element={<AllReports />} />
       </Routes>
     </BrowserRouter>
   );
