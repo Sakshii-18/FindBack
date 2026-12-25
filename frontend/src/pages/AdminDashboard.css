@@ -69,9 +69,10 @@
 }
 
 .nav-link.active {
-  background-color: #86efac;
-  color: #064e3b;
+  background-color: #74d3a8;
+  color: #0f172a;
   font-weight: 600;
+  border-radius: 8px;
 }
 
 .logout-btn {
