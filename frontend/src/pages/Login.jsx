@@ -1,8 +1,10 @@
 import { useState } from "react";
 import "./Login.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -52,7 +54,11 @@ function Login() {
         localStorage.setItem("name", data.name);
         localStorage.setItem("email", data.email);
 
-        alert(`Welcome back, ${data.name}!`);
+        if ((data.role || "").toUpperCase() === "ADMIN") {
+          navigate("/admin/dashboard");
+        } else {
+          navigate("/dashboard");
+        }
       } else {
         const errorText = await response.text();
         setServerError(errorText || "Invalid email or password");
