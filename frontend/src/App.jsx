@@ -13,7 +13,6 @@ import MyFoundReports from "./pages/MyFoundReports";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 
-
 function App() {
   return (
     <BrowserRouter>
@@ -32,12 +31,15 @@ function App() {
         />
         <Route path="/report-lost" element={<ReportLostDocument />} />
         <Route path="/my-lost-reports" element={<MyLostReports />} />
-        <Route path="/send-notification" element={<SendNotification />} />
+        <Route path="/report-found" element={<ReportFoundDocument />} />
+        <Route path="/my-found-reports" element={<MyFoundReports />} />
         <Route path="/notifications" element={<ViewNotifications />} />
-          <Route path="admin/dashboard" element={<AdminDashboard/>}/>
-         <Route path="/report-found" element={<ReportFoundDocument />} />
-        <Route path="/my-found-reports" element={<MyFoundReports />} /> 
+
+       
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/users" element={<AdminUsers />} />
+        <Route path="/admin/notifications" element={<SendNotification />} />
+        <Route path="/send-notification" element={<SendNotification />} />
       </Routes>
     </BrowserRouter>
   );
