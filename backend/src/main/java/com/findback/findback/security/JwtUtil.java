@@ -16,7 +16,7 @@ public class JwtUtil {
     @Value("${jwt.secret}")
     private String secret;
 
-    private static final long EXPIRATION_TIME = 15 * 60 * 1000; // 15 minutes
+    private static final long EXPIRATION_TIME = 60 * 60 * 1000; // 15 minutes
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
