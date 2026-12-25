@@ -1,3 +1,4 @@
+import AdminNavbar from "../components/AdminNavbar";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
@@ -56,47 +57,7 @@ function AdminDashboard() {
   return (
     <div className="admin-page">
       {/* Top Navbar */}
-      <header className="admin-navbar">
-        <div className="nav-brand">
-          <div className="brand-icon">FB</div>
-          <span className="brand-name">FindBack</span>
-          <span className="admin-badge">ADMIN</span>
-        </div>
-
-        <nav className="nav-links">
-          <button
-            className="nav-link active"
-            onClick={() => navigate("/admin/dashboard")}
-          >
-            Admin Dashboard
-          </button>
-          <button className="nav-link" onClick={() => navigate("/admin/users")}>
-            Users
-          </button>
-          <button
-            className="nav-link"
-            onClick={() => navigate("/admin/reports")}
-          >
-            All Reports
-          </button>
-          <button
-            className="nav-link"
-            onClick={() => navigate("/admin/matches")}
-          >
-            AI Matches
-          </button>
-          <button
-            className="nav-link"
-            onClick={() => navigate("/admin/notifications")}
-          >
-            Notifications
-          </button>
-        </nav>
-
-        <button className="logout-btn" onClick={handleLogout}>
-          Logout
-        </button>
-      </header>
+      <AdminNavbar />
 
       {/* Main Content */}
       <main className="admin-content">
