@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import "./Register.css";
 
 export default function Register() {
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -14,7 +17,6 @@ export default function Register() {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^[0-9]{10}$/;
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
 
     if (!emailRegex.test(email)) {
       setMessage("Please enter a valid email address.");
@@ -35,7 +37,6 @@ export default function Register() {
       setMessage("Passwords do not match.");
       return;
     }
-  
 
     try {
       const response = await fetch("http://localhost:8081/api/auth/register", {
@@ -44,13 +45,44 @@ export default function Register() {
         body: JSON.stringify({ name, email, phone, password }),
       });
 
-      const text = await response.text();
-      setMessage(text);
+      if (response.ok) {
+        const text = await response.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = null;
+        }
+
+        if (data && data.token) {
+          localStorage.setItem("token", data.token);
+          const role = (data.role || "USER").toUpperCase();
+          localStorage.setItem("role", role);
+          if (data.name) localStorage.setItem("name", data.name);
+          if (data.email) localStorage.setItem("email", data.email);
+
+          if (role === "ADMIN") {
+            navigate("/admin/dashboard");
+          } else {
+            navigate("/dashboard");
+          }
+          return;
+        }
+
+        setMessage(text || "Registration successful! Redirecting to login...");
+        setTimeout(() => {
+          navigate("/login");
+        }, 1200);
+      } else {
+        const errorText = await response.text();
+        setMessage(errorText || "Registration failed. Please try again.");
+      }
     } catch {
       setMessage("Server not reachable.");
     }
-  }
- return (
+  };
+
+  return (
     <div className="page">
       <nav className="navbar">
         <span className="logo">FindBack</span>
@@ -123,7 +155,7 @@ export default function Register() {
           </form>
 
           <p className="bottom-text">
-            Already have an account? <a href="/login">Login</a>
+            Already have an account? <Link to="/login">Login</Link>
           </p>
         </div>
       </div>
