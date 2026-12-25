@@ -13,6 +13,10 @@ export default function Navbar() {
     location.pathname === "/my-lost-reports" ||
     location.pathname === "/report-lost";
 
+  const isFoundActive =
+    location.pathname === "/my-found-reports" ||
+    location.pathname === "/report-found";
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
@@ -46,25 +50,19 @@ export default function Navbar() {
         >
           Dashboard
         </Link>
+
         <Link
           to="/my-lost-reports"
           className={isLostActive ? "fb-active" : ""}
         >
           Lost Reports
         </Link>
+
         <Link
           to="/my-found-reports"
-          className={
-            location.pathname === "/my-found-reports" ? "fb-active" : ""
-          }
+          className={isFoundActive ? "fb-active" : ""}
         >
           Found Reports
-        </Link>
-        <Link
-          to="/notifications"
-          className={location.pathname === "/notifications" ? "fb-active" : ""}
-        >
-          Notifications
         </Link>
       </div>
 
