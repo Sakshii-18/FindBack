@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./AllReports.css";
+import AdminNavbar from "../components/AdminNavbar";
 
 function AllReports() {
     const [reports, setReports] = useState([]);
@@ -168,6 +169,7 @@ function AllReports() {
 
     return (
         <div className="all-reports-page">
+            <AdminNavbar />
             <main className="ar-main">
                 {/* Page Header */}
                 <div className="ar-header">

@@ -17,6 +17,7 @@ function AdminDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedReport, setSelectedReport] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -47,12 +48,6 @@ function AdminDashboard() {
         setLoading(false);
       });
   }, [navigate]);
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    navigate("/login");
-  };
 
   return (
     <div className="admin-page">
@@ -190,7 +185,7 @@ function AdminDashboard() {
                         <td>
                           <button
                             className="link-btn"
-                            onClick={() => navigate("/admin/reports")}
+                            onClick={() => setSelectedReport(report)}
                           >
                             View
                           </button>
@@ -267,7 +262,116 @@ function AdminDashboard() {
         </section>
       </main>
 
-      
+      {/* Report Detail Modal */}
+      {selectedReport && (
+        <div
+          onClick={() => setSelectedReport(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.45)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "#ffffff",
+              borderRadius: "12px",
+              padding: "24px",
+              width: "90%",
+              maxWidth: "460px",
+              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.15)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "16px",
+              }}
+            >
+              <h3 style={{ margin: 0 }}>
+                Report Details ({selectedReport.reportId})
+              </h3>
+              <button
+                onClick={() => setSelectedReport(null)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "20px",
+                  cursor: "pointer",
+                  color: "#64748b",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+                fontSize: "14px",
+                color: "#1e293b",
+              }}
+            >
+              <div>
+                <strong>Type:</strong>{" "}
+                <span
+                  className={
+                    selectedReport.type === "Lost"
+                      ? "badge badge-lost"
+                      : "badge badge-found"
+                  }
+                >
+                  {selectedReport.type}
+                </span>
+              </div>
+              <div>
+                <strong>Document Name:</strong> {selectedReport.documentName}
+              </div>
+              <div>
+                <strong>Reporter:</strong> {selectedReport.reporterName || "—"}
+              </div>
+              <div>
+                <strong>Location:</strong> {selectedReport.location || "—"}
+              </div>
+              <div>
+                <strong>Status:</strong>{" "}
+                <span className="badge badge-status">
+                  {selectedReport.status}
+                </span>
+              </div>
+              {selectedReport.reportDate && (
+                <div>
+                  <strong>Date:</strong> {selectedReport.reportDate}
+                </div>
+              )}
+              {selectedReport.description && (
+                <div>
+                  <strong>Description:</strong> {selectedReport.description}
+                </div>
+              )}
+            </div>
+
+            <div style={{ marginTop: "20px", textAlign: "right" }}>
+              <button
+                className="btn-primary"
+                onClick={() => setSelectedReport(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <footer className="admin-footer">
         <span>FindBack / MES IMCC</span>
         <span>Lost and Found Document Reporting Platform</span>
