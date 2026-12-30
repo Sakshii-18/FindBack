@@ -1,0 +1,21 @@
+  feature/login[m
+  feature/m1-profile-jwt[m
+  feature/m1-register[m
+  feature/m1-register-backend[m
+  feature/m2-lost-reports[m
+  feature/m5-admin-dashboard[m
+  feature/m5-admin-notifications[m
+  feature/profilemgt[m
+* [32mmain[m
+  [31mremotes/origin/HEAD[m -> origin/main
+  [31mremotes/origin/feature/adminsearch[m
+  [31mremotes/origin/feature/foundreports[m
+  [31mremotes/origin/feature/login[m
+  [31mremotes/origin/feature/m1-profile-jwt[m
+  [31mremotes/origin/feature/m1-register[m
+  [31mremotes/origin/feature/m1-register-backend[m
+  [31mremotes/origin/feature/m2-lost-reports[m
+  [31mremotes/origin/feature/m5-admin-dashboard[m
+  [31mremotes/origin/feature/m5-admin-notifications[m
+  [31mremotes/origin/feature/profilemgt[m
+  [31mremotes/origin/main[m
