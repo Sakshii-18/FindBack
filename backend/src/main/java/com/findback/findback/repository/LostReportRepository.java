@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface LostReportRepository extends JpaRepository<LostReport, Integer> {
     List<LostReport> findByUser_UserIdOrderByCreatedAtDesc(Integer userId);
+    List<LostReport> findByUser_UserIdOrderByLostDateDesc(Integer userId);
 }
