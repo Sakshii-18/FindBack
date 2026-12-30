@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import java.util.Optional;
 
 
-
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "http://localhost:5173")

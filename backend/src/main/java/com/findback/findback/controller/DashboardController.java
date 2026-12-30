@@ -112,7 +112,8 @@ public class DashboardController {
         response.put("role", user.getRole());
         response.put("lostReportsCount", lostList.size());
         response.put("foundReportsCount", foundList.size());
-        response.put("unreadNotificationsCount", 0);
+        response.put("unreadNotificationsCount", unreadCount);
+        response.put("recentNotifications", recentNotifications);
         response.put("recentReports", recentReports);
 
         return ResponseEntity.ok(response);
