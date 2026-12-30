@@ -12,6 +12,7 @@ import ReportFoundDocument from "./pages/ReportFoundDocument";
 import MyFoundReports from "./pages/MyFoundReports";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
+import AdminNotifications from "./pages/AdminNotifications";
 
 function App() {
   return (
@@ -35,10 +36,10 @@ function App() {
         <Route path="/my-found-reports" element={<MyFoundReports />} />
         <Route path="/notifications" element={<ViewNotifications />} />
 
-       
+        {/* Admin Routes */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/users" element={<AdminUsers />} />
-        <Route path="/admin/notifications" element={<SendNotification />} />
+        <Route path="/admin/notifications" element={<AdminNotifications />} />
         <Route path="/send-notification" element={<SendNotification />} />
       </Routes>
     </BrowserRouter>

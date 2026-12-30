@@ -53,8 +53,12 @@ public class NotificationController {
             return ResponseEntity.status(401).build();
         }
         return ResponseEntity.ok(
-            notificationRepository.findByRecipient_UserIdOrderByNotificationIdDesc(user.getUserId())
-        );
+                notificationRepository.findByRecipient_UserIdOrderByNotificationIdDesc(user.getUserId()));
+    }
+
+    @GetMapping("/api/admin/notifications")
+    public ResponseEntity<List<Notification>> getAllSentNotifications() {
+        return ResponseEntity.ok(notificationRepository.findAll());
     }
 
     // 3. Logged-in user marks a notification as read (with ownership check)
