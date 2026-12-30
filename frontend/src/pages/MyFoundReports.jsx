@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 import "./MyFoundReports.css";
 
 function MyFoundReports() {
@@ -67,29 +68,8 @@ function MyFoundReports() {
 
     return (
         <div className="my-found-page">
-            {/* Top Navbar */}
-            <header className="fb-navbar">
-                <div className="fb-brand">FindBack</div>
-                <nav className="fb-nav-links">
-                    <a href="/dashboard">Dashboard</a>
-                    <a href="/my-lost-reports">Lost Reports</a>
-                    <a href="/my-found-reports" className="active-pill">Found Reports</a>
-                    <a href="/notifications">Notifications</a>
-                </nav>
-                <div className="fb-nav-actions">
-                    <a href="/profile" className="fb-profile-link">Profile</a>
-                    <button
-                        type="button"
-                        className="fb-logout-btn"
-                        onClick={() => {
-                            localStorage.removeItem("token");
-                            navigate("/login");
-                        }}
-                    >
-                        Logout
-                    </button>
-                </div>
-            </header>
+            {/* Shared User Navbar */}
+            <Navbar />
 
             {/* Main Content */}
             <main className="my-found-main">
