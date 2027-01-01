@@ -135,50 +135,56 @@ return fallbackMatch(lost, found);
     private String safe(String val) {
         return val == null || val.isBlank() ? "N/A" : val;
     }
+
     private Map<String, Object> fallbackMatch(LostReport lost, FoundReport found) {
-    int score = 0;
-    List<String> reasons = new ArrayList<>();
+        int score = 0;
+        List<String> reasons = new ArrayList<>();
 
-    String lType = safe(lost.getDocumentType()).toLowerCase();
-    String fType = safe(found.getDocumentType()).toLowerCase();
-    if (!lType.equals("n/a") && lType.equals(fType)) {
-        score += 35;
-        reasons.add("same document type");
+        String lType = safe(lost.getDocumentType()).toLowerCase();
+        String fType = safe(found.getDocumentType()).toLowerCase();
+        if (!lType.equals("n/a") && lType.equals(fType)) {
+            score += 35;
+            reasons.add("same document type");
+        }
+
+        // Compare document name words (handles "clg" vs "college")
+        int nameOverlap = countSharedWords(lost.getDocumentName(), found.getDocumentName(), 2);
+        if (nameOverlap > 0) {
+            score += Math.min(35, nameOverlap * 12);
+            reasons.add("matching document name keywords");
+        }
+
+        // Compare location words (ignores commas/punctuation)
+        int locOverlap = countSharedWords(lost.getLostLocation(), found.getFoundLocation(), 1);
+        if (locOverlap > 0) {
+            score += Math.min(15, locOverlap * 5);
+            reasons.add("similar location");
+        }
+
+        // Compare description words
+        int descOverlap = countSharedWords(lost.getDescription(), found.getDescription(), 3);
+        if (descOverlap > 0) {
+            score += Math.min(15, descOverlap * 5);
+            reasons.add("shared description keywords");
+        }
+
+        score = Math.min(100, score);
+        String explanation = reasons.isEmpty()
+                ? "Low similarity between reports."
+                : "Potential match based on " + String.join(", ", reasons) + ".";
+
+        Map<String, Object> out = new HashMap<>();
+        out.put("matchScore", score);
+        out.put("explanation", explanation);
+        return out;
     }
 
-    String lName = safe(lost.getDocumentName()).toLowerCase();
-    String fName = safe(found.getDocumentName()).toLowerCase();
-    if (!lName.equals("n/a") && (lName.equals(fName) || lName.contains(fName) || fName.contains(lName))) {
-        score += 35;
-        reasons.add("matching document name");
+    private int countSharedWords(String a, String b, int minLen) {
+        Set<String> w1 = new HashSet<>(Arrays.asList(safe(a).toLowerCase().split("\\W+")));
+        Set<String> w2 = new HashSet<>(Arrays.asList(safe(b).toLowerCase().split("\\W+")));
+        w1.removeIf(w -> w.length() < minLen || w.equals("n/a"));
+        w2.removeIf(w -> w.length() < minLen || w.equals("n/a"));
+        w1.retainAll(w2);
+        return w1.size();
     }
-
-    String lLoc = safe(lost.getLostLocation()).toLowerCase();
-    String fLoc = safe(found.getFoundLocation()).toLowerCase();
-    if (!lLoc.equals("n/a") && (lLoc.contains(fLoc) || fLoc.contains(lLoc))) {
-        score += 15;
-        reasons.add("similar location");
-    }
-
-    // Word overlap in descriptions
-    Set<String> lWords = new HashSet<>(Arrays.asList(safe(lost.getDescription()).toLowerCase().split("\\W+")));
-    Set<String> fWords = new HashSet<>(Arrays.asList(safe(found.getDescription()).toLowerCase().split("\\W+")));
-    lWords.removeIf(w -> w.length() < 3);
-    fWords.removeIf(w -> w.length() < 3);
-    lWords.retainAll(fWords);
-    if (!lWords.isEmpty()) {
-        score += Math.min(15, lWords.size() * 5);
-        reasons.add("shared description keywords");
-    }
-
-    score = Math.min(100, score);
-    String explanation = reasons.isEmpty()
-            ? "Low similarity between reports."
-            : "Potential match based on " + String.join(", ", reasons) + ".";
-
-    Map<String, Object> out = new HashMap<>();
-    out.put("matchScore", score);
-    out.put("explanation", explanation);
-    return out;
-}
 }
