@@ -14,6 +14,7 @@ import AllReports from "./pages/AllReports";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminNotifications from "./pages/AdminNotifications";
+import AiMatches from "./pages/AiMatches";
 
 function App() {
   return (
@@ -46,7 +47,7 @@ function App() {
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/notifications" element={<AdminNotifications />} />
         <Route path="/send-notification" element={<SendNotification />} />
-        {/* <Route path="/admin/matches" element={<AiMatches />} /> */}
+        <Route path="/admin/matches" element={<AiMatches />} />
       </Routes>
     </BrowserRouter>
   );
