@@ -46,6 +46,7 @@ function App() {
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/notifications" element={<AdminNotifications />} />
         <Route path="/send-notification" element={<SendNotification />} />
+        {/* <Route path="/admin/matches" element={<AiMatches />} /> */}
       </Routes>
     </BrowserRouter>
   );
