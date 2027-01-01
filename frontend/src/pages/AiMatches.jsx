@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminNavbar from "../components/AdminNavbar";
-// Uncomment once Sakshi pushes RunAiMatchButton.jsx:
-// import RunAiMatchButton from "../components/RunAiMatchButton";
+
+import RunAiMatchButton from "../components/RunAiMatchButton";
 import "./AiMatches.css";
 
 const TABS = [
@@ -124,7 +124,7 @@ function AiMatches() {
                         </p>
                     </div>
                     <div className="matches-header-action">
-                        {/* Replace this placeholder with <RunAiMatchButton onMatchesGenerated={() => fetchMatches(activeStatus)} /> once Sakshi pushes it */}
+                        {<RunAiMatchButton onMatchesGenerated={() => fetchMatches(activeStatus)} />}
                         <button
                             type="button"
                             className="run-ai-placeholder-btn"
