@@ -25,8 +25,8 @@ public class MatchSuggestion {
     @Column(columnDefinition = "TEXT")
     private String explanation;
 
-    @Column(nullable = false)
-    private String status = "PENDING"; // PENDING, APPROVED, REJECTED
+    @Column(name = "review_status")
+    private String status = "pending";// PENDING, APPROVED, REJECTED
 
     private LocalDateTime createdAt;
 
@@ -41,24 +41,59 @@ public class MatchSuggestion {
     }
 
     // Getters & Setters
-    public Integer getMatchId() { return matchId; }
-    public void setMatchId(Integer matchId) { this.matchId = matchId; }
+    public Integer getMatchId() {
+        return matchId;
+    }
 
-    public LostReport getLostReport() { return lostReport; }
-    public void setLostReport(LostReport lostReport) { this.lostReport = lostReport; }
+    public void setMatchId(Integer matchId) {
+        this.matchId = matchId;
+    }
 
-    public FoundReport getFoundReport() { return foundReport; }
-    public void setFoundReport(FoundReport foundReport) { this.foundReport = foundReport; }
+    public LostReport getLostReport() {
+        return lostReport;
+    }
 
-    public Integer getMatchScore() { return matchScore; }
-    public void setMatchScore(Integer matchScore) { this.matchScore = matchScore; }
+    public void setLostReport(LostReport lostReport) {
+        this.lostReport = lostReport;
+    }
 
-    public String getExplanation() { return explanation; }
-    public void setExplanation(String explanation) { this.explanation = explanation; }
+    public FoundReport getFoundReport() {
+        return foundReport;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public void setFoundReport(FoundReport foundReport) {
+        this.foundReport = foundReport;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Integer getMatchScore() {
+        return matchScore;
+    }
+
+    public void setMatchScore(Integer matchScore) {
+        this.matchScore = matchScore;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface MatchSuggestionRepository extends JpaRepository<MatchSuggestion, Long> {
-    boolean existsByLostReport_LostReportIdAndFoundReport_FoundReportId(Long lostReportId, Long foundReportId);
+    boolean existsByLostReport_LostReportIdAndFoundReport_FoundReportId(Integer lostReportId, Integer foundReportId);
     List<MatchSuggestion> findByStatusOrderByMatchScoreDesc(String status);
 }

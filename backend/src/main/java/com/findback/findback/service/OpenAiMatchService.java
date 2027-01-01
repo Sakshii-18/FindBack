@@ -72,7 +72,7 @@ public class OpenAiMatchService {
                     MatchSuggestion suggestion = new MatchSuggestion();
                     suggestion.setLostReport(lost);
                     suggestion.setFoundReport(found);
-                    suggestion.setMatchScore(score);
+                    suggestion.setMatchScore((int) Math.round(score));
                     suggestion.setExplanation(explanation);
                     suggestion.setStatus("PENDING");
                     newlyCreated.add(matchSuggestionRepository.save(suggestion));
