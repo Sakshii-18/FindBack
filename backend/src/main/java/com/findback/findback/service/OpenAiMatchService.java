@@ -22,7 +22,7 @@ public class OpenAiMatchService {
     @Value("${openai.api.key:}")
     private String openAiApiKey;
 
-    @Value("${openai.api.model:gpt-4o-mini}")
+    @Value("${openai.api.model:openai/gpt-oss-120b}")
     private String openAiModel;
 
     @Autowired
@@ -38,10 +38,6 @@ public class OpenAiMatchService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public List<MatchSuggestion> generateMatches() {
-        if (openAiApiKey == null || openAiApiKey.isBlank()) {
-            throw new IllegalStateException("OPENAI_API_KEY is not set in the environment.");
-        }
-
         List<LostReport> openLost = lostReportRepository.findAll().stream()
                 .filter(r -> r.getStatus() == null || r.getStatus().equalsIgnoreCase("open"))
                 .toList();
@@ -51,6 +47,8 @@ public class OpenAiMatchService {
                 .toList();
 
         List<MatchSuggestion> newlyCreated = new ArrayList<>();
+        int apiCallsMade = 0;
+        final int MAX_CALLS_PER_RUN = 8; // safely under Groq's 10 RPM free limit
 
         for (LostReport lost : openLost) {
             for (FoundReport found : openFound) {
@@ -60,8 +58,23 @@ public class OpenAiMatchService {
                     continue;
                 }
 
-                // Compare reports via OpenAI (no user PII or document numbers sent)
-                Map<String, Object> result = compareWithOpenAi(lost, found);
+                // Pre-filter: only compare reports with the same document type
+                String lType = safe(lost.getDocumentType()).toLowerCase();
+                String fType = safe(found.getDocumentType()).toLowerCase();
+                if (!lType.equals("n/a") && !fType.equals("n/a") && !lType.equals(fType)) {
+                    continue;
+                }
+
+                Map<String, Object> result;
+                if (openAiApiKey == null || openAiApiKey.isBlank() || apiCallsMade >= MAX_CALLS_PER_RUN) {
+                    System.out.println(">>> [FALLBACK] Skipping Groq call (key missing or run cap reached) for L-"
+                            + lost.getLostReportId() + " & F-" + found.getFoundReportId());
+                    result = fallbackMatch(lost, found);
+                } else {
+                    apiCallsMade++;
+                    result = compareWithOpenAi(lost, found);
+                }
+
                 if (result == null) continue;
 
                 double score = ((Number) result.getOrDefault("matchScore", 0)).doubleValue();
@@ -96,7 +109,7 @@ public class OpenAiMatchService {
                 safe(found.getFoundLocation()), found.getFoundDate()
         );
 
-        String url = "https://api.openai.com/v1/chat/completions";
+        String url = "https://api.groq.com/openai/v1/chat/completions";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -120,16 +133,20 @@ public class OpenAiMatchService {
                 String content = root.path("choices").get(0).path("message").path("content").asText();
                 JsonNode parsed = objectMapper.readTree(content);
 
+                System.out.println(">>> [GROQ AI] Match generated for L-" + lost.getLostReportId() + " & F-" + found.getFoundReportId());
+
                 Map<String, Object> out = new HashMap<>();
                 out.put("matchScore", parsed.path("matchScore").asDouble(0));
-                out.put("explanation", parsed.path("explanation").asText(""));
+                out.put("explanation", "[Groq AI] " + parsed.path("explanation").asText(""));
                 return out;
+            } else {
+                System.err.println(">>> [GROQ AI] Non-2xx response (" + response.getStatusCode() + "), using fallback.");
+                return fallbackMatch(lost, found);
             }
-       } catch (Exception e) {
-    System.err.println("OpenAI unavailable (" + e.getMessage() + "), using local fallback scoring.");
-    
-}
-return fallbackMatch(lost, found);
+        } catch (Exception e) {
+            System.err.println(">>> [FALLBACK] Groq unavailable (" + e.getMessage() + "), using local fallback scoring.");
+            return fallbackMatch(lost, found);
+        }
     }
 
     private String safe(String val) {
@@ -147,21 +164,18 @@ return fallbackMatch(lost, found);
             reasons.add("same document type");
         }
 
-        // Compare document name words (handles "clg" vs "college")
         int nameOverlap = countSharedWords(lost.getDocumentName(), found.getDocumentName(), 2);
         if (nameOverlap > 0) {
             score += Math.min(35, nameOverlap * 12);
             reasons.add("matching document name keywords");
         }
 
-        // Compare location words (ignores commas/punctuation)
         int locOverlap = countSharedWords(lost.getLostLocation(), found.getFoundLocation(), 1);
         if (locOverlap > 0) {
             score += Math.min(15, locOverlap * 5);
             reasons.add("similar location");
         }
 
-        // Compare description words
         int descOverlap = countSharedWords(lost.getDescription(), found.getDescription(), 3);
         if (descOverlap > 0) {
             score += Math.min(15, descOverlap * 5);
@@ -170,8 +184,8 @@ return fallbackMatch(lost, found);
 
         score = Math.min(100, score);
         String explanation = reasons.isEmpty()
-                ? "Low similarity between reports."
-                : "Potential match based on " + String.join(", ", reasons) + ".";
+                ? "[Rule-based fallback] Low similarity between reports."
+                : "[Rule-based fallback] Potential match based on " + String.join(", ", reasons) + ".";
 
         Map<String, Object> out = new HashMap<>();
         out.put("matchScore", score);

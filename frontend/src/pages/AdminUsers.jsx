@@ -234,7 +234,7 @@ function AdminUsers() {
                             View
                           </button>
 
-                          {!isAdmin && (
+                          {/* {!isAdmin && (
                             <button
                               type="button"
                               onClick={() => openNotifyModal(u)}
@@ -251,7 +251,7 @@ function AdminUsers() {
                             >
                               Notify
                             </button>
-                          )}
+                          )} */}
                         </td>
                       </tr>
                     );

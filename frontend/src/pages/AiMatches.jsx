@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AdminNavbar from "../components/AdminNavbar";
-
 import RunAiMatchButton from "../components/RunAiMatchButton";
 import "./AiMatches.css";
 
@@ -13,13 +11,40 @@ const TABS = [
 ];
 
 function AiMatches() {
-    const navigate = useNavigate();
-
     const [matches, setMatches] = useState([]);
     const [activeStatus, setActiveStatus] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [updatingId, setUpdatingId] = useState(null);
+
+    // Notify Users popup state (no IDs needed)
+    const [notifyMatch, setNotifyMatch] = useState(null);
+    const [sendToLost, setSendToLost] = useState(true);
+    const [sendToFound, setSendToFound] = useState(true);
+    const [notifyMessage, setNotifyMessage] = useState("");
+    const [sendingNotify, setSendingNotify] = useState(false);
+
+    const parseMatchExplanation = (rawText = "") => {
+        if (rawText.startsWith("[Groq AI]")) {
+            return {
+                source: "ai",
+                label: "AI Match",
+                text: rawText.replace("[Groq AI]", "").trim(),
+            };
+        }
+        if (rawText.startsWith("[Rule-based fallback]")) {
+            return {
+                source: "fallback",
+                label: "Fallback Rule Match",
+                text: rawText.replace("[Rule-based fallback]", "").trim(),
+            };
+        }
+        return {
+            source: "ai",
+            label: "AI Match",
+            text: rawText,
+        };
+    };
 
     const fetchMatches = async (statusFilter = activeStatus) => {
         setLoading(true);
@@ -55,14 +80,23 @@ function AiMatches() {
         fetchMatches(activeStatus);
     }, [activeStatus]);
 
-    const handleReview = async (matchId, newStatus) => {
-        setUpdatingId(matchId);
+    const openNotifyModal = (match) => {
+        setNotifyMatch(match);
+        setSendToLost(true);
+        setSendToFound(true);
+        setNotifyMessage(
+            `Good news! Your ${match.lostDocumentType || "document"} (${match.lostDocumentName || ""}) has been matched. Please visit the MES IMCC admin desk for verification.`
+        );
+    };
+
+    const handleReview = async (match, newStatus) => {
+        setUpdatingId(match.matchId);
         setError("");
 
         try {
             const token = localStorage.getItem("token");
             const response = await fetch(
-                `http://localhost:8081/api/admin/matches/${matchId}/review`,
+                `http://localhost:8081/api/admin/matches/${match.matchId}/review`,
                 {
                     method: "PUT",
                     headers: {
@@ -75,6 +109,9 @@ function AiMatches() {
 
             if (response.ok) {
                 fetchMatches(activeStatus);
+                if (newStatus === "APPROVED") {
+                    openNotifyModal(match);
+                }
             } else {
                 const text = await response.text();
                 setError(text || "Failed to update match status.");
@@ -86,18 +123,65 @@ function AiMatches() {
         }
     };
 
-    const handleNotify = (match) => {
-        navigate("/admin/notifications", {
-            state: {
-                matchId: match.matchId,
-                lostReporterName: match.lostReporterName,
-                lostReporterEmail: match.lostReporterEmail,
-                foundReporterName: match.foundReporterName,
-                foundReporterEmail: match.foundReporterEmail,
-                lostDocumentName: match.lostDocumentName,
-                foundDocumentName: match.foundDocumentName,
-            },
-        });
+    const handleSendNotification = async (e) => {
+        e.preventDefault();
+        if (!notifyMatch) return;
+
+        const targetIds = [];
+        if (sendToLost && notifyMatch.lostUserId) {
+            targetIds.push(notifyMatch.lostUserId);
+        }
+        if (
+            sendToFound &&
+            notifyMatch.foundUserId &&
+            notifyMatch.foundUserId !== notifyMatch.lostUserId
+        ) {
+            targetIds.push(notifyMatch.foundUserId);
+        }
+
+        if (targetIds.length === 0) {
+            alert("Please select at least one recipient.");
+            return;
+        }
+        if (!notifyMessage.trim()) {
+            alert("Please type a message.");
+            return;
+        }
+
+        setSendingNotify(true);
+        try {
+            const token = localStorage.getItem("token");
+            const requests = targetIds.map((userId) =>
+                fetch("http://localhost:8081/api/admin/notifications", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                    body: JSON.stringify({
+                        recipientUserId: Number(userId),
+                        notificationType: "MATCH_FOUND",
+                        message: notifyMessage.trim(),
+                    }),
+                })
+            );
+
+            const responses = await Promise.all(requests);
+            if (responses.every((res) => res.ok)) {
+                alert(
+                    targetIds.length === 2
+                        ? "Notification sent to both Lost & Found reporters!"
+                        : "Notification sent successfully!"
+                );
+                setNotifyMatch(null);
+            } else {
+                alert("Failed to send one or more notifications.");
+            }
+        } catch (err) {
+            alert("Unable to connect to the server.");
+        } finally {
+            setSendingNotify(false);
+        }
     };
 
     const formatDate = (dateStr) => {
@@ -124,7 +208,7 @@ function AiMatches() {
                         </p>
                     </div>
                     <div className="matches-header-action">
-                        {<RunAiMatchButton onMatchesGenerated={() => fetchMatches(activeStatus)} />}
+                        <RunAiMatchButton onMatchesGenerated={() => fetchMatches(activeStatus)} />
                     </div>
                 </div>
 
@@ -162,6 +246,9 @@ function AiMatches() {
                             const statusLower = (match.status || "PENDING").toLowerCase();
                             const score = Math.round(match.matchScore ?? 0);
                             const isBusy = updatingId === match.matchId;
+                            const { source, label, text } = parseMatchExplanation(
+                                match.explanation || "No explanation provided."
+                            );
 
                             return (
                                 <div key={match.matchId} className="match-card">
@@ -230,7 +317,10 @@ function AiMatches() {
                                     </div>
 
                                     <div className="ai-explanation-box">
-                                        <strong>AI Reason:</strong> {match.explanation || "No explanation provided."}
+                                        <span className={`match-source-badge ${source}`}>
+                                            {label}
+                                        </span>{" "}
+                                        <strong>Reason:</strong> {text}
                                     </div>
 
                                     <div className="match-actions">
@@ -240,7 +330,7 @@ function AiMatches() {
                                                     type="button"
                                                     className="action-btn reject-btn"
                                                     disabled={isBusy}
-                                                    onClick={() => handleReview(match.matchId, "REJECTED")}
+                                                    onClick={() => handleReview(match, "REJECTED")}
                                                 >
                                                     Reject
                                                 </button>
@@ -248,7 +338,7 @@ function AiMatches() {
                                                     type="button"
                                                     className="action-btn approve-btn"
                                                     disabled={isBusy}
-                                                    onClick={() => handleReview(match.matchId, "APPROVED")}
+                                                    onClick={() => handleReview(match, "APPROVED")}
                                                 >
                                                     Approve Match
                                                 </button>
@@ -259,7 +349,7 @@ function AiMatches() {
                                             <button
                                                 type="button"
                                                 className="action-btn notify-btn"
-                                                onClick={() => handleNotify(match)}
+                                                onClick={() => openNotifyModal(match)}
                                             >
                                                 Notify Users
                                             </button>
@@ -271,6 +361,82 @@ function AiMatches() {
                     </div>
                 )}
             </main>
+
+            {/* Notify Users Popup Modal */}
+            {notifyMatch && (
+                <div className="ar-modal-overlay" onClick={() => setNotifyMatch(null)}>
+                    <div className="ar-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="ar-modal-header">
+                            <h2>Notify Users</h2>
+                            <button
+                                type="button"
+                                className="ar-modal-close"
+                                onClick={() => setNotifyMatch(null)}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSendNotification}>
+                            <div className="ar-field">
+                                <label>Send To</label>
+                                <div className="notify-recipients-box">
+                                    <label className="notify-checkbox-row">
+                                        <input
+                                            type="checkbox"
+                                            checked={sendToLost}
+                                            onChange={(e) => setSendToLost(e.target.checked)}
+                                        />
+                                        <span className="notify-role-pill lost">Lost</span>
+                                        <span>
+                                            {notifyMatch.lostReporterName || "Lost Reporter"}
+                                        </span>
+                                    </label>
+
+                                    <label className="notify-checkbox-row">
+                                        <input
+                                            type="checkbox"
+                                            checked={sendToFound}
+                                            onChange={(e) => setSendToFound(e.target.checked)}
+                                        />
+                                        <span className="notify-role-pill found">Found</span>
+                                        <span>
+                                            {notifyMatch.foundReporterName || "Found Reporter"}
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="ar-field">
+                                <label>Message</label>
+                                <textarea
+                                    rows="4"
+                                    placeholder="Type your notification message..."
+                                    value={notifyMessage}
+                                    onChange={(e) => setNotifyMessage(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="ar-modal-actions">
+                                <button
+                                    type="button"
+                                    className="ar-btn-secondary"
+                                    onClick={() => setNotifyMatch(null)}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="ar-btn-primary"
+                                    disabled={sendingNotify}
+                                >
+                                    {sendingNotify ? "Sending..." : "Send Notification"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

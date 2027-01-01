@@ -66,7 +66,7 @@ function AdminDashboard() {
             </p>
           </div>
 
-          <div className="header-actions">
+          {/* <div className="header-actions">
             <button
               className="btn-outline"
               onClick={() => navigate("/admin/reports")}
@@ -79,7 +79,7 @@ function AdminDashboard() {
             >
               Send Notification
             </button>
-          </div>
+          </div> */}
         </div>
 
         {loading && <p className="status-text">Loading dashboard...</p>}
