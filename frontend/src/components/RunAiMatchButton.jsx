@@ -12,7 +12,7 @@ export default function RunAiMatchButton({ onMatchesGenerated }) {
 
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:8080/api/admin/matches/generate", {
+      const res = await fetch("http://localhost:8081/api/admin/matches/generate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
