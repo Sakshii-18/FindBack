@@ -125,14 +125,60 @@ public class OpenAiMatchService {
                 out.put("explanation", parsed.path("explanation").asText(""));
                 return out;
             }
-        } catch (Exception e) {
-            System.err.println("OpenAI comparison failed for L-" + lost.getLostReportId()
-                    + " & F-" + found.getFoundReportId() + ": " + e.getMessage());
-        }
-        return null;
+       } catch (Exception e) {
+    System.err.println("OpenAI unavailable (" + e.getMessage() + "), using local fallback scoring.");
+    
+}
+return fallbackMatch(lost, found);
     }
 
     private String safe(String val) {
         return val == null || val.isBlank() ? "N/A" : val;
     }
+    private Map<String, Object> fallbackMatch(LostReport lost, FoundReport found) {
+    int score = 0;
+    List<String> reasons = new ArrayList<>();
+
+    String lType = safe(lost.getDocumentType()).toLowerCase();
+    String fType = safe(found.getDocumentType()).toLowerCase();
+    if (!lType.equals("n/a") && lType.equals(fType)) {
+        score += 35;
+        reasons.add("same document type");
+    }
+
+    String lName = safe(lost.getDocumentName()).toLowerCase();
+    String fName = safe(found.getDocumentName()).toLowerCase();
+    if (!lName.equals("n/a") && (lName.equals(fName) || lName.contains(fName) || fName.contains(lName))) {
+        score += 35;
+        reasons.add("matching document name");
+    }
+
+    String lLoc = safe(lost.getLostLocation()).toLowerCase();
+    String fLoc = safe(found.getFoundLocation()).toLowerCase();
+    if (!lLoc.equals("n/a") && (lLoc.contains(fLoc) || fLoc.contains(lLoc))) {
+        score += 15;
+        reasons.add("similar location");
+    }
+
+    // Word overlap in descriptions
+    Set<String> lWords = new HashSet<>(Arrays.asList(safe(lost.getDescription()).toLowerCase().split("\\W+")));
+    Set<String> fWords = new HashSet<>(Arrays.asList(safe(found.getDescription()).toLowerCase().split("\\W+")));
+    lWords.removeIf(w -> w.length() < 3);
+    fWords.removeIf(w -> w.length() < 3);
+    lWords.retainAll(fWords);
+    if (!lWords.isEmpty()) {
+        score += Math.min(15, lWords.size() * 5);
+        reasons.add("shared description keywords");
+    }
+
+    score = Math.min(100, score);
+    String explanation = reasons.isEmpty()
+            ? "Low similarity between reports."
+            : "Potential match based on " + String.join(", ", reasons) + ".";
+
+    Map<String, Object> out = new HashMap<>();
+    out.put("matchScore", score);
+    out.put("explanation", explanation);
+    return out;
+}
 }

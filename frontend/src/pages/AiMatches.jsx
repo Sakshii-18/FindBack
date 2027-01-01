@@ -125,14 +125,6 @@ function AiMatches() {
                     </div>
                     <div className="matches-header-action">
                         {<RunAiMatchButton onMatchesGenerated={() => fetchMatches(activeStatus)} />}
-                        <button
-                            type="button"
-                            className="run-ai-placeholder-btn"
-                            disabled
-                            title="Waiting for RunAiMatchButton component"
-                        >
-                            Run AI Match Check
-                        </button>
                     </div>
                 </div>
 
